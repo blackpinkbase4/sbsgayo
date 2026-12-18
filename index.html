@@ -1,0 +1,139 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0b10">
+  <meta name="description" content="SBS Gayo Daejeon 2026 live watch page">
+  <title>SBS Gayo Daejeon 2026 — Live Watch</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="ambient ambient-a"></div>
+  <div class="ambient ambient-b"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#">
+      <span class="brand-mark">✦</span>
+      <span>
+        <strong>SBS GAYO 2026</strong>
+        <small>LIVE WATCH</small>
+      </span>
+    </a>
+
+    <div class="top-actions">
+      <a class="social-handle"
+         href="https://x.com/pinknoir_4"
+         target="_blank"
+         rel="noopener noreferrer">@pinknoir_4</a>
+
+      <div class="top-status">
+        <span class="live-dot"></span>
+        <span id="statusText">COMING SOON</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <p class="eyebrow">SBS GAYO DAEJEON · 30TH ANNIVERSARY</p>
+        <h1>Watch <span>SBS Gayo Daejeon 2026</span> live.</h1>
+        <p class="sub">
+          December 24–25, 2026. Select another stream server below
+          if the current player is unavailable.
+        </p>
+      </div>
+
+      <div class="countdown-card">
+        <span class="countdown-label">EVENT DATE IN</span>
+        <strong id="countdown">--:--:--</strong>
+        <small id="countdownNote">December 24–25 · 2026</small>
+      </div>
+    </section>
+
+    <section class="watch-layout">
+      <div class="player-card">
+
+        <div class="player-head">
+          <div>
+            <span class="section-kicker">LIVE PLAYER</span>
+            <h2 id="serverTitle">Server 1</h2>
+          </div>
+        </div>
+
+        <div class="player-wrap">
+          <iframe
+            id="streamPlayer"
+            src="https://streamable.com/e/sev3dk?quality=highest"
+            title="SBS Gayo Daejeon Live"
+            allow="autoplay; fullscreen; picture-in-picture"
+            allowfullscreen
+            style="width:100%;height:100%;border:0;">
+          </iframe>
+
+          <video
+            id="directVideo"
+            controls
+            playsinline
+            style="display:none;width:100%;height:100%;background:#000;">
+          </video>
+
+          <div class="player-loading" id="playerLoading">
+            <div class="spinner"></div>
+            <p>Loading stream player…</p>
+            <small>If the player does not load, try another server.</small>
+          </div>
+        </div>
+
+        <div class="server-row">
+          <div>
+            <span class="section-kicker">STREAM SERVERS</span>
+            <p class="server-help">
+              Try another server if the current one is unavailable.
+            </p>
+          </div>
+
+          <div class="servers" id="servers"></div>
+        </div>
+
+      </div>
+    </section>
+    <section class="info-grid">
+      <article class="info-card">
+        <span>01</span>
+        <h3>Pick a server</h3>
+        <p>
+          Switch between the available external stream pages
+          without changing this front end.
+        </p>
+      </article>
+
+      <article class="info-card">
+        <span>02</span>
+        <h3>Enjoy the show</h3>
+        <p>
+          The player is supplied by the external stream source.
+          This page is the custom interface around it.
+        </p>
+      </article>
+    </section>
+
+    <section class="credit">
+      <p class="disclaimer">
+        SKPB · Fanverse · ZRStream
+      </p>
+    </section>
+
+  </main>
+
+  <footer>
+    <span>SBS Gayo Daejeon 2026 · Live Watch</span>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <script src="script.js"></script>
+
+</body>
+</html>
