@@ -18,6 +18,9 @@ const servers = [
 const target = new Date("2026-12-24T00:00:00+05:30");
 let targetReloaded = false;
 let hls = null;
+let activeHlsServer = null;
+let recoveryAttempts = 0;
+let stallTimer = null;
 
 const player = document.getElementById("streamPlayer");
 const directVideo = document.getElementById("directVideo");
@@ -31,8 +34,47 @@ const countdownCard = document.querySelector(".countdown-card");
 const countdownLabel = document.querySelector(".countdown-label");
 const countdownNote = document.getElementById("countdownNote");
 
+function clearStallTimer() {
+  if (stallTimer) {
+    clearTimeout(stallTimer);
+    stallTimer = null;
+  }
+}
+
+function recoverHls() {
+  if (!hls || recoveryAttempts >= 4) {
+    playerLoading.classList.add("hidden");
+    return;
+  }
+
+  recoveryAttempts++;
+  playerLoading.classList.remove("hidden");
+
+  try {
+    hls.startLoad();
+
+    if (directVideo.error || directVideo.readyState < 3) {
+      hls.recoverMediaError();
+    }
+  } catch (error) {
+    console.error("HLS recovery failed:", error);
+  }
+
+  clearStallTimer();
+
+  stallTimer = setTimeout(() => {
+    if (directVideo.readyState < 3 && !directVideo.paused) {
+      recoverHls();
+    }
+  }, 12000);
+}
+
 function selectServer(server, button) {
   playerLoading.classList.remove("hidden");
+
+  clearStallTimer();
+  recoveryAttempts = 0;
+  activeHlsServer = server;
 
   serverTitle.textContent = `Server ${server.id}`;
 
@@ -63,27 +105,46 @@ function selectServer(server, button) {
 
     if (window.Hls && Hls.isSupported()) {
       hls = new Hls({
-        maxBufferLength: 30,
-        maxMaxBufferLength: 60,
-        liveSyncDuration: 10,
-        liveMaxLatencyDuration: 30,
-        maxLiveSyncPlaybackRate: 1,
+        maxBufferLength: 60,
+        maxMaxBufferLength: 120,
+        maxBufferSize: 60 * 1000 * 1000,
+        maxBufferHole: 0.8,
+        liveSyncDuration: 15,
+        liveMaxLatencyDuration: 60,
+        maxLiveSyncPlaybackRate: 1.05,
         backBufferLength: 30,
-        nudgeMaxRetry: 10
+        nudgeMaxRetry: 10,
+        fragLoadingTimeOut: 30000,
+        manifestLoadingTimeOut: 30000,
+        levelLoadingTimeOut: 30000
       });
 
       hls.loadSource(server.url);
       hls.attachMedia(directVideo);
 
       hls.on(Hls.Events.MANIFEST_PARSED, () => {
-        playerLoading.classList.add("hidden");
+        playerLoading.classList.remove("hidden");
         directVideo.play().catch(() => {});
       });
 
       hls.on(Hls.Events.ERROR, (event, data) => {
-        if (data.fatal) {
+        console.error("HLS playback error:", data.type, data.details);
+
+        if (!data.fatal) {
+          return;
+        }
+
+        if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+          recoverHls();
+        } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+          if (recoveryAttempts < 4) {
+            recoveryAttempts++;
+            hls.recoverMediaError();
+          } else {
+            playerLoading.classList.add("hidden");
+          }
+        } else {
           playerLoading.classList.add("hidden");
-          console.error("HLS playback error:", data);
         }
       });
 
@@ -139,6 +200,42 @@ player.addEventListener("load", () => {
 
 directVideo.addEventListener("playing", () => {
   playerLoading.classList.add("hidden");
+  recoveryAttempts = 0;
+  clearStallTimer();
+});
+
+directVideo.addEventListener("waiting", () => {
+  playerLoading.classList.remove("hidden");
+
+  clearStallTimer();
+
+  stallTimer = setTimeout(() => {
+    if (
+      hls &&
+      !directVideo.paused &&
+      directVideo.readyState < 3
+    ) {
+      recoverHls();
+    }
+  }, 12000);
+});
+
+directVideo.addEventListener("stalled", () => {
+  playerLoading.classList.remove("hidden");
+
+  clearStallTimer();
+
+  stallTimer = setTimeout(() => {
+    if (hls && !directVideo.paused) {
+      recoverHls();
+    }
+  }, 12000);
+});
+
+directVideo.addEventListener("error", () => {
+  if (hls && recoveryAttempts < 4) {
+    recoverHls();
+  }
 });
 
 setTimeout(() => {
