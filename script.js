@@ -2,11 +2,12 @@
 const servers = [
   {
     id: 1,
-    url: "https://streamable.com/e/sev3dk?quality=highest"
+    type: "auto-hls",
+    url: "https://raw.githubusercontent.com/kenpark76/kenpark76.github.io/main/koreatv.json"
   },
   {
     id: 2,
-    url: "https://tvlive.sbs.co.kr/sbsch6/sbsch61.stream/playlist.m3u8?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJleHAiOjE3OTc3MDMyMDIsInBhdGgiOiIvc2JzY2g2MS5zdHJlYW0iLCJkdXJhdGlvbiI6LTEsInVubyI6ImY2Njk4MDdiLWE3NzUtNDA1NC1iODM0LTAxNmI0MDRhYmM0OSIsImlhdCI6MTc5NzY5NjAwMn0.rizlLZ7elfQrgvt4QnrTnpuKKqJrSX2U_yAcSDYkcPs"
+    url: "https://streamable.com/e/sev3dk?quality=highest"
   },
   {
     id: 3,
@@ -21,12 +22,15 @@ let hls = null;
 let activeHlsServer = null;
 let recoveryAttempts = 0;
 let stallTimer = null;
+let tokenRefreshTimer = null;
+let latestSbsUrl = null;
+let recoveryInProgress = false;
+let playerGeneration = 0;
 
 const player = document.getElementById("streamPlayer");
 const directVideo = document.getElementById("directVideo");
 const playerLoading = document.getElementById("playerLoading");
 const serverTitle = document.getElementById("serverTitle");
-const openSource = document.getElementById("openSource");
 const serversEl = document.getElementById("servers");
 const countdownEl = document.getElementById("countdown");
 const statusText = document.getElementById("statusText");
@@ -41,46 +45,161 @@ function clearStallTimer() {
   }
 }
 
-function recoverHls() {
-  if (!hls || recoveryAttempts >= 4) {
-    playerLoading.classList.add("hidden");
+async function fetchLatestSbsUrl() {
+  try {
+    const response = await fetch(
+      servers[0].url + "?_=" + Date.now(),
+      { cache: "no-store" }
+    );
+
+    if (!response.ok) {
+      throw new Error("GitHub playlist request failed: " + response.status);
+    }
+
+    const data = await response.json();
+    const sbs = data.find(channel => channel.name === "SBS");
+
+    if (!sbs || !sbs.uris || !sbs.uris[0]) {
+      throw new Error("SBS stream URL not found in playlist");
+    }
+
+    latestSbsUrl = sbs.uris[0];
+    return latestSbsUrl;
+  } catch (error) {
+    console.error("Unable to refresh SBS stream URL:", error);
+    return latestSbsUrl;
+  }
+}
+
+function showRecoveryFailure() {
+  playerLoading.classList.add("hidden");
+  console.error("SBS stream recovery limit reached.");
+}
+
+async function recoverHls(generation) {
+  if (
+    generation !== playerGeneration ||
+    recoveryInProgress ||
+    recoveryAttempts >= 4 ||
+    !activeHlsServer ||
+    (activeHlsServer.id !== 1 && activeHlsServer.type !== "hls")
+  ) {
+    if (recoveryAttempts >= 4) {
+      showRecoveryFailure();
+    }
     return;
   }
 
+  recoveryInProgress = true;
   recoveryAttempts++;
   playerLoading.classList.remove("hidden");
+  clearStallTimer();
+
+  console.log("Attempting HLS recovery:", recoveryAttempts);
 
   try {
-    hls.startLoad();
+    let streamUrl = activeHlsServer.url;
 
-    if (directVideo.error || directVideo.readyState < 3) {
-      hls.recoverMediaError();
+    if (activeHlsServer.type === "auto-hls") {
+      streamUrl = await fetchLatestSbsUrl();
+    }
+
+    if (generation !== playerGeneration) {
+      recoveryInProgress = false;
+      return;
+    }
+
+    if (!streamUrl) {
+      throw new Error("No SBS stream URL available for recovery");
+    }
+
+    if (hls) {
+      hls.destroy();
+      hls = null;
+    }
+
+    directVideo.pause();
+    directVideo.removeAttribute("src");
+    directVideo.load();
+
+    if (window.Hls && Hls.isSupported()) {
+      loadHlsStream(streamUrl, generation);
+    } else if (
+      directVideo.canPlayType("application/vnd.apple.mpegurl")
+    ) {
+      directVideo.src = streamUrl;
+      directVideo.load();
+      directVideo.play().catch(() => {});
+    } else {
+      throw new Error("HLS playback is not supported");
     }
   } catch (error) {
     console.error("HLS recovery failed:", error);
-  }
+    recoveryInProgress = false;
 
-  clearStallTimer();
-
-  stallTimer = setTimeout(() => {
-    if (directVideo.readyState < 3 && !directVideo.paused) {
-      recoverHls();
+    if (recoveryAttempts < 4) {
+      stallTimer = setTimeout(() => {
+        recoverHls(generation);
+      }, 5000);
+    } else {
+      showRecoveryFailure();
     }
-  }, 12000);
+  }
 }
 
-function selectServer(server, button) {
+function loadHlsStream(streamUrl, generation) {
+  if (generation !== playerGeneration) return;
+
+  hls = new Hls({
+    maxBufferLength: 60,
+    maxMaxBufferLength: 120,
+    maxBufferSize: 60 * 1000 * 1000,
+    maxBufferHole: 0.8,
+    liveSyncDuration: 15,
+    liveMaxLatencyDuration: 60,
+    maxLiveSyncPlaybackRate: 1.05,
+    backBufferLength: 30,
+    nudgeMaxRetry: 10,
+    fragLoadingTimeOut: 30000,
+    manifestLoadingTimeOut: 30000,
+    levelLoadingTimeOut: 30000
+  });
+
+  const currentHls = hls;
+
+  currentHls.loadSource(streamUrl);
+  currentHls.attachMedia(directVideo);
+
+  currentHls.on(Hls.Events.MANIFEST_PARSED, () => {
+    if (generation !== playerGeneration || currentHls !== hls) return;
+
+    directVideo.play().catch(error => {
+      console.error("Playback could not start:", error);
+    });
+  });
+
+  currentHls.on(Hls.Events.ERROR, (event, data) => {
+    if (generation !== playerGeneration || currentHls !== hls) return;
+
+    console.error("HLS playback error:", data.type, data.details);
+
+    if (!data.fatal) return;
+
+    recoverHls(generation);
+  });
+}
+
+async function selectServer(server, button) {
+  const generation = ++playerGeneration;
+
   playerLoading.classList.remove("hidden");
 
   clearStallTimer();
   recoveryAttempts = 0;
+  recoveryInProgress = false;
   activeHlsServer = server;
 
   serverTitle.textContent = `Server ${server.id}`;
-
-  if (openSource) {
-    openSource.href = server.url;
-  }
 
   document.querySelectorAll(".server-btn").forEach(btn => {
     btn.classList.remove("active");
@@ -99,79 +218,52 @@ function selectServer(server, button) {
 
   player.src = "";
 
-  if (server.type === "hls") {
+  let streamUrl = server.url;
+
+  if (server.type === "auto-hls") {
+    streamUrl = await fetchLatestSbsUrl();
+
+    if (generation !== playerGeneration) return;
+
+    if (!streamUrl) {
+      playerLoading.classList.add("hidden");
+      alert("Unable to retrieve the latest SBS stream. Please try again.");
+      return;
+    }
+  }
+
+  if (server.type === "hls" || server.type === "auto-hls") {
     player.style.display = "none";
     directVideo.style.display = "block";
 
     if (window.Hls && Hls.isSupported()) {
-      hls = new Hls({
-        maxBufferLength: 60,
-        maxMaxBufferLength: 120,
-        maxBufferSize: 60 * 1000 * 1000,
-        maxBufferHole: 0.8,
-        liveSyncDuration: 15,
-        liveMaxLatencyDuration: 60,
-        maxLiveSyncPlaybackRate: 1.05,
-        backBufferLength: 30,
-        nudgeMaxRetry: 10,
-        fragLoadingTimeOut: 30000,
-        manifestLoadingTimeOut: 30000,
-        levelLoadingTimeOut: 30000
-      });
-
-      hls.loadSource(server.url);
-      hls.attachMedia(directVideo);
-
-      hls.on(Hls.Events.MANIFEST_PARSED, () => {
-        playerLoading.classList.remove("hidden");
-        directVideo.play().catch(() => {});
-      });
-
-      hls.on(Hls.Events.ERROR, (event, data) => {
-        console.error("HLS playback error:", data.type, data.details);
-
-        if (!data.fatal) {
-          return;
-        }
-
-        if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
-          recoverHls();
-        } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
-          if (recoveryAttempts < 4) {
-            recoveryAttempts++;
-            hls.recoverMediaError();
-          } else {
-            playerLoading.classList.add("hidden");
-          }
-        } else {
-          playerLoading.classList.add("hidden");
-        }
-      });
-
+      loadHlsStream(streamUrl, generation);
     } else if (
       directVideo.canPlayType("application/vnd.apple.mpegurl")
     ) {
-      directVideo.src = server.url;
+      directVideo.src = streamUrl;
 
       directVideo.addEventListener("loadedmetadata", () => {
-        playerLoading.classList.add("hidden");
+        if (generation === playerGeneration) {
+          playerLoading.classList.add("hidden");
+        }
       }, { once: true });
 
       directVideo.play().catch(() => {});
-
     } else {
       playerLoading.classList.add("hidden");
       alert("HLS playback is not supported in this browser.");
     }
-
   } else {
     directVideo.style.display = "none";
     player.style.display = "block";
 
-    player.src = server.url;
+    player.src = streamUrl;
 
     setTimeout(() => {
-      playerLoading.classList.add("hidden");
+      if (generation === playerGeneration) {
+        playerLoading.classList.add("hidden");
+      }
     }, 8000);
   }
 }
@@ -201,40 +293,52 @@ player.addEventListener("load", () => {
 directVideo.addEventListener("playing", () => {
   playerLoading.classList.add("hidden");
   recoveryAttempts = 0;
+  recoveryInProgress = false;
   clearStallTimer();
 });
 
 directVideo.addEventListener("waiting", () => {
-  playerLoading.classList.remove("hidden");
+  if (!hls || directVideo.paused) return;
 
+  playerLoading.classList.remove("hidden");
   clearStallTimer();
+
+  const generation = playerGeneration;
 
   stallTimer = setTimeout(() => {
     if (
+      generation === playerGeneration &&
       hls &&
       !directVideo.paused &&
       directVideo.readyState < 3
     ) {
-      recoverHls();
+      recoverHls(generation);
     }
   }, 12000);
 });
 
 directVideo.addEventListener("stalled", () => {
-  playerLoading.classList.remove("hidden");
+  if (!hls || directVideo.paused) return;
 
+  playerLoading.classList.remove("hidden");
   clearStallTimer();
 
+  const generation = playerGeneration;
+
   stallTimer = setTimeout(() => {
-    if (hls && !directVideo.paused) {
-      recoverHls();
+    if (
+      generation === playerGeneration &&
+      hls &&
+      !directVideo.paused
+    ) {
+      recoverHls(generation);
     }
   }, 12000);
 });
 
 directVideo.addEventListener("error", () => {
   if (hls && recoveryAttempts < 4) {
-    recoverHls();
+    recoverHls(playerGeneration);
   }
 });
 
@@ -242,7 +346,7 @@ setTimeout(() => {
   playerLoading.classList.add("hidden");
 }, 8000);
 
-function refreshPlayerAtStart() {
+async function refreshPlayerAtStart() {
   if (targetReloaded) return;
 
   targetReloaded = true;
@@ -255,7 +359,7 @@ function refreshPlayerAtStart() {
   const activeServer = servers.find(s => s.id === activeServerId);
 
   if (activeServer && activeButton) {
-    selectServer(activeServer, activeButton);
+    await selectServer(activeServer, activeButton);
   }
 }
 
@@ -290,8 +394,24 @@ function updateCountdown() {
   statusText.textContent = "COMING SOON";
 }
 
+async function initializePlayer() {
+  await fetchLatestSbsUrl();
+
+  const firstButton = document.querySelector(".server-btn");
+
+  if (firstButton) {
+    await selectServer(servers[0], firstButton);
+  }
+
+  tokenRefreshTimer = setInterval(async () => {
+    await fetchLatestSbsUrl();
+  }, 60000);
+}
+
 updateCountdown();
 setInterval(updateCountdown, 1000);
+
+initializePlayer();
 
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden && Date.now() >= target.getTime()) {
