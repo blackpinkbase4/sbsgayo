@@ -11,7 +11,7 @@ const servers = [
   {
     id: 3,
     type: "hls",
-    url: "https://cdn.kpopindex.fans/out/v2/hyinanto/index.m3u8"
+    url: "https://cdn.kpopindex.fans/out/v2/01807a051c5bd290/index.m3u8"
   }
 ];
 
