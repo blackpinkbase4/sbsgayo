@@ -6,7 +6,7 @@ const servers = [
   },
   {
     id: 2,
-    url: "https://www.fanverse.space/lives"
+    url: "https://tvlive.sbs.co.kr/sbsch6/sbsch61.stream/playlist.m3u8?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJleHAiOjE3OTc3MDMyMDIsInBhdGgiOiIvc2JzY2g2MS5zdHJlYW0iLCJkdXJhdGlvbiI6LTEsInVubyI6ImY2Njk4MDdiLWE3NzUtNDA1NC1iODM0LTAxNmI0MDRhYmM0OSIsImlhdCI6MTc5NzY5NjAwMn0.rizlLZ7elfQrgvt4QnrTnpuKKqJrSX2U_yAcSDYkcPs"
   },
   {
     id: 3,
