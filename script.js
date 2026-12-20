@@ -495,15 +495,12 @@ function updateCountdown() {
   const diff = target.getTime() - Date.now();
 
   if (diff <= 0) {
-    countdownCard.classList.add("is-live");
-    countdownLabel.textContent = "EVENT DATE";
-    countdownEl.textContent = "DEC 24–25";
-    countdownNote.textContent = "SBS Gayo Daejeon 2026";
-    statusText.textContent = "EVENT DAY";
+  countdownCard.style.display = "none";
+  statusText.textContent = "LIVE";
 
-    refreshPlayerAtStart();
-    return;
-  }
+  refreshPlayerAtStart();
+  return;
+}
 
   countdownCard.classList.remove("is-live");
   countdownLabel.textContent = "EVENT DATE IN";
