@@ -403,3 +403,451 @@ footer {
   text-align: right;
   margin: 0;
 }
+
+/* ===============================
+   GAYO26 LIVE ANNOUNCEMENTS FEED
+================================ */
+
+.announcements-section {
+  margin-top: 18px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  overflow: hidden;
+  background: rgba(15, 15, 22, .94);
+  box-shadow: 0 20px 60px rgba(0,0,0,.22);
+}
+
+.announcements-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 22px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(255,255,255,.015);
+}
+
+.announcements-header h2 {
+  font-size: 17px;
+  margin: 0;
+}
+
+.announcements-header .section-kicker {
+  margin-bottom: 7px;
+}
+
+.announcements-header .server-help {
+  margin-top: 6px;
+}
+
+.announcement-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 11px;
+  border: 1px solid rgba(255,79,163,.2);
+  border-radius: 999px;
+  color: var(--pink-2);
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .12em;
+  background: rgba(255,79,163,.06);
+}
+
+.announcement-status .live-dot {
+  width: 6px;
+  height: 6px;
+}
+
+.announcements-list {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.announcement-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 16px;
+  border: 1px solid rgba(255,255,255,.065);
+  border-radius: 14px;
+  background: rgba(255,255,255,.025);
+  transition: border-color .2s ease, background .2s ease;
+}
+
+.announcement-card:hover {
+  border-color: rgba(255,79,163,.22);
+  background: rgba(255,79,163,.025);
+}
+
+.announcement-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  color: var(--pink-2);
+  font-size: 16px;
+  background: rgba(255,79,163,.10);
+  border: 1px solid rgba(255,79,163,.12);
+}
+
+.announcement-content {
+  min-width: 0;
+  flex: 1;
+}
+
+.announcement-content h3 {
+  margin: 0 0 7px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.4;
+}
+
+.announcement-content p {
+  margin: 0;
+  color: #c4c4cf;
+  font-size: 12px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.announcement-time {
+  display: block;
+  margin-top: 10px;
+  color: #777784;
+  font-size: 10px;
+}
+
+.announcement-empty {
+  align-items: center;
+  border-style: dashed;
+  background: transparent;
+}
+
+.announcement-empty .announcement-content h3 {
+  color: var(--muted);
+}
+
+.announcement-empty .announcement-content p {
+  color: #777784;
+}
+
+@media (max-width: 650px) {
+  .announcements-header {
+    padding: 16px;
+    gap: 10px;
+  }
+
+  .announcements-header h2 {
+    font-size: 15px;
+  }
+
+  .announcements-header .server-help {
+    font-size: 10px;
+  }
+
+  .announcement-status {
+    font-size: 8px;
+    padding: 6px 8px;
+  }
+
+  .announcements-list {
+    padding: 9px;
+    gap: 8px;
+  }
+
+  .announcement-card {
+    padding: 13px;
+    gap: 10px;
+  }
+
+  .announcement-icon {
+    width: 30px;
+    height: 30px;
+  }
+
+  .announcement-content h3 {
+    font-size: 12px;
+  }
+
+  .announcement-content p {
+    font-size: 11px;
+  }
+}
+
+/* =================================
+   GAYO26 - PINKNOIR ADMIN CHAT FEED
+================================= */
+
+.announcements-section {
+  margin-top: 18px;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 20px;
+  overflow: hidden;
+  background: rgba(12,12,18,.96);
+  box-shadow: 0 20px 60px rgba(0,0,0,.25);
+}
+
+.announcements-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 22px;
+  border-bottom: 1px solid rgba(255,255,255,.07);
+  background: linear-gradient(
+    110deg,
+    rgba(255,79,163,.06),
+    rgba(120,80,255,.04)
+  );
+}
+
+.announcements-header h2 {
+  font-size: 17px;
+}
+
+.announcements-header .server-help {
+  margin-top: 6px;
+}
+
+.announcement-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 11px;
+  border: 1px solid rgba(255,79,163,.2);
+  border-radius: 999px;
+  color: var(--pink-2);
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .12em;
+  background: rgba(255,79,163,.06);
+}
+
+.announcement-status .live-dot {
+  width: 6px;
+  height: 6px;
+}
+
+/* Chat message area */
+
+.announcements-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 22px;
+  max-height: 520px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #39303e transparent;
+}
+
+.announcements-list::-webkit-scrollbar {
+  width: 5px;
+}
+
+.announcements-list::-webkit-scrollbar-thumb {
+  background: #39303e;
+  border-radius: 10px;
+}
+
+/* Individual chat message */
+
+.gayo-chat-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  animation: gayoMessageIn .25s ease;
+}
+
+@keyframes gayoMessageIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* PINKNOIR avatar */
+
+.gayo-chat-avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #ff4fa3, #9b6cff);
+  color: white;
+  font-size: 17px;
+  font-weight: 900;
+  box-shadow: 0 5px 20px rgba(255,79,163,.18);
+}
+
+/* Message content */
+
+.gayo-chat-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.gayo-chat-userline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 2px 0 9px;
+}
+
+.gayo-chat-username {
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: .02em;
+}
+
+.gayo-chat-admin {
+  padding: 3px 6px;
+  border-radius: 5px;
+  color: #ff8ac5;
+  background: rgba(255,79,163,.10);
+  border: 1px solid rgba(255,79,163,.16);
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: .1em;
+}
+
+.gayo-chat-time {
+  color: #777784;
+  font-size: 10px;
+}
+
+/* Chat bubble */
+
+.gayo-chat-bubble {
+  width: fit-content;
+  max-width: 100%;
+  padding: 13px 16px;
+  border-radius: 4px 16px 16px 16px;
+  border: 1px solid rgba(255,79,163,.12);
+  background: linear-gradient(
+    135deg,
+    rgba(255,79,163,.075),
+    rgba(35,28,44,.85)
+  );
+}
+
+.gayo-chat-title {
+  margin: 0 0 8px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.gayo-chat-text {
+  margin: 0;
+  color: #d0ced9;
+  font-size: 12px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Empty state */
+
+.gayo-chat-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 35px 15px;
+}
+
+.gayo-chat-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  margin-bottom: 13px;
+  border-radius: 14px;
+  background: rgba(255,79,163,.09);
+  color: var(--pink-2);
+  font-size: 20px;
+}
+
+.gayo-chat-empty h3 {
+  margin: 0 0 7px;
+  font-size: 13px;
+  color: #eee;
+}
+
+.gayo-chat-empty p {
+  margin: 0;
+  color: #858593;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* Mobile chat */
+
+@media (max-width: 650px) {
+  .announcements-header {
+    padding: 16px;
+    gap: 10px;
+  }
+
+  .announcements-header h2 {
+    font-size: 15px;
+  }
+
+  .announcements-list {
+    padding: 16px 12px;
+    gap: 18px;
+    max-height: 460px;
+  }
+
+  .gayo-chat-message {
+    gap: 9px;
+  }
+
+  .gayo-chat-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    font-size: 14px;
+  }
+
+  .gayo-chat-userline {
+    gap: 6px;
+    margin-bottom: 7px;
+  }
+
+  .gayo-chat-username {
+    font-size: 11px;
+  }
+
+  .gayo-chat-time {
+    font-size: 9px;
+  }
+
+  .gayo-chat-bubble {
+    padding: 11px 13px;
+  }
+
+  .gayo-chat-title {
+    font-size: 12px;
+  }
+
+  .gayo-chat-text {
+    font-size: 11px;
+  }
+}
+
