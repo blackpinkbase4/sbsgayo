@@ -1,0 +1,519 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b0b10">
+  <title>GAYO26 Admin</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, rgba(255,79,163,.09), transparent 35%),
+        #0b0b10;
+      color: #f4f4f8;
+      font-family: Arial, sans-serif;
+      padding: 30px 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 700px;
+      margin: auto;
+    }
+
+    .brand {
+      font-size: 12px;
+      letter-spacing: 3px;
+      color: #ff4fa3;
+      font-weight: 900;
+      margin-bottom: 30px;
+    }
+
+    .brand span {
+      color: #fff;
+    }
+
+    h1 {
+      font-size: 30px;
+      margin: 0 0 10px;
+    }
+
+    .subtitle {
+      color: #92929e;
+      font-size: 13px;
+      margin-bottom: 28px;
+      line-height: 1.6;
+    }
+
+    .panel {
+      background: #13131b;
+      border: 1px solid #292936;
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      font-size: 17px;
+      margin: 0 0 20px;
+    }
+
+    label {
+      display: block;
+      color: #aaaab8;
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #30303d;
+      background: #0b0b10;
+      border-radius: 10px;
+      color: white;
+      outline: none;
+      font: inherit;
+      font-size: 14px;
+      margin-bottom: 17px;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: #ff4fa3;
+    }
+
+    textarea {
+      min-height: 130px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 13px 18px;
+      background: #ff4fa3;
+      color: #130711;
+      font-weight: 900;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    button:hover {
+      filter: brightness(1.08);
+    }
+
+    button:disabled {
+      opacity: .5;
+      cursor: wait;
+    }
+
+    .secondary {
+      background: #242431;
+      color: #eee;
+    }
+
+    .delete-btn {
+      background: #351a27;
+      color: #ff8fbd;
+      padding: 9px 12px;
+    }
+
+    .status {
+      font-size: 12px;
+      line-height: 1.6;
+      color: #aaaab8;
+      margin-top: 14px;
+      overflow-wrap: anywhere;
+    }
+
+    .announcement {
+      background: #0d0d14;
+      border: 1px solid #292936;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .announcement h3 {
+      font-size: 14px;
+      margin: 0 0 9px;
+      overflow-wrap: anywhere;
+    }
+
+    .announcement p {
+      font-size: 12px;
+      color: #b7b7c4;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      margin: 0 0 15px;
+    }
+
+    .announcement-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .announcement time {
+      color: #777784;
+      font-size: 10px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .topline h2 {
+      margin: 0;
+    }
+
+    a {
+      color: #ff79b7;
+      text-decoration: none;
+      font-size: 12px;
+    }
+
+    @media (max-width: 500px) {
+      .panel {
+        padding: 18px;
+      }
+
+      h1 {
+        font-size: 25px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <div class="brand">SBS <span>GAYO26</span> / ADMIN</div>
+
+    <h1>Announcement Dashboard</h1>
+    <p class="subtitle">
+      Publish official event updates for visitors on your GAYO26 live page.
+      Only your authorized admin account can manage announcements.
+    </p>
+
+    <!-- LOGIN -->
+    <section class="panel" id="loginPanel">
+      <h2>Admin Login</h2>
+
+      <form id="loginForm">
+        <label for="email">Email</label>
+        <input
+          type="email"
+          id="email"
+          placeholder="Your Firebase admin email"
+          autocomplete="username"
+          required>
+
+        <label for="password">Password</label>
+        <input
+          type="password"
+          id="password"
+          placeholder="Your admin password"
+          autocomplete="current-password"
+          required>
+
+        <button type="submit" id="loginBtn">Log In</button>
+      </form>
+
+      <div class="status" id="loginStatus"></div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section id="dashboard" class="hidden">
+
+      <div class="panel">
+        <div class="topline">
+          <h2>Publish Announcement</h2>
+          <button class="secondary" id="logoutBtn" type="button">
+            Log Out
+          </button>
+        </div>
+
+        <form id="announcementForm">
+          <label for="announcementTitle">Announcement Title</label>
+          <input
+            type="text"
+            id="announcementTitle"
+            maxlength="100"
+            placeholder="Example: SBS Gayo Day 1 is LIVE!"
+            required>
+
+          <label for="announcementMessage">Message</label>
+          <textarea
+            id="announcementMessage"
+            maxlength="2000"
+            placeholder="Write your update for viewers..."
+            required></textarea>
+
+          <button type="submit" id="publishBtn">
+            Publish Announcement
+          </button>
+        </form>
+
+        <div class="status" id="publishStatus"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Published Announcements</h2>
+        <div id="adminAnnouncements">
+          <p class="status">Loading announcements…</p>
+        </div>
+      </div>
+
+    </section>
+
+    <p class="subtitle">
+      <a href="./index.html">← Return to GAYO26 Live Watch</a>
+    </p>
+
+  </div>
+
+  <script type="module">
+    import {
+      initializeApp
+    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      deleteDoc,
+      doc,
+      query,
+      orderBy,
+      limit,
+      serverTimestamp,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC9n370LgwhlG8JOfYQrrNrW3v_mtj-TrE",
+      authDomain: "gayo26.firebaseapp.com",
+      projectId: "gayo26",
+      storageBucket: "gayo26.firebasestorage.app",
+      messagingSenderId: "121112465269",
+      appId: "1:121112465269:web:3deaa0d87980d51f22cd3c"
+    };
+
+    const ADMIN_UID = "mP1LqtP1gKNiZ70qhsLnIxOV9fl1";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const loginPanel = document.getElementById("loginPanel");
+    const dashboard = document.getElementById("dashboard");
+    const loginForm = document.getElementById("loginForm");
+    const loginBtn = document.getElementById("loginBtn");
+    const loginStatus = document.getElementById("loginStatus");
+
+    const announcementForm = document.getElementById("announcementForm");
+    const publishBtn = document.getElementById("publishBtn");
+    const publishStatus = document.getElementById("publishStatus");
+    const announcementsContainer =
+      document.getElementById("adminAnnouncements");
+
+    let unsubscribeAnnouncements = null;
+
+    function setStatus(element, message) {
+      element.textContent = message;
+    }
+
+    loginForm.addEventListener("submit", async event => {
+      event.preventDefault();
+
+      loginBtn.disabled = true;
+      setStatus(loginStatus, "Logging in…");
+
+      try {
+        await signInWithEmailAndPassword(
+          auth,
+          document.getElementById("email").value.trim(),
+          document.getElementById("password").value
+        );
+
+        setStatus(loginStatus, "");
+      } catch (error) {
+        console.error(error);
+        setStatus(loginStatus, "Login failed. Check your email and password.");
+      } finally {
+        loginBtn.disabled = false;
+      }
+    });
+
+    onAuthStateChanged(auth, user => {
+      if (unsubscribeAnnouncements) {
+        unsubscribeAnnouncements();
+        unsubscribeAnnouncements = null;
+      }
+
+      if (user && user.uid === ADMIN_UID) {
+        loginPanel.classList.add("hidden");
+        dashboard.classList.remove("hidden");
+        loadAdminAnnouncements();
+      } else {
+        dashboard.classList.add("hidden");
+        loginPanel.classList.remove("hidden");
+
+        if (user) {
+          setStatus(loginStatus, "This account is not authorized as the site admin.");
+          signOut(auth);
+        }
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await signOut(auth);
+    });
+
+    announcementForm.addEventListener("submit", async event => {
+      event.preventDefault();
+
+      const user = auth.currentUser;
+
+      if (!user || user.uid !== ADMIN_UID) {
+        setStatus(publishStatus, "You are not authorized to publish.");
+        return;
+      }
+
+      const title = document.getElementById("announcementTitle").value.trim();
+      const message = document.getElementById("announcementMessage").value.trim();
+
+      if (!title || !message) {
+        setStatus(publishStatus, "Enter both a title and message.");
+        return;
+      }
+
+      publishBtn.disabled = true;
+      setStatus(publishStatus, "Publishing…");
+
+      try {
+        await addDoc(collection(db, "announcements"), {
+          title,
+          message,
+          createdAt: serverTimestamp(),
+          authorUid: user.uid
+        });
+
+        announcementForm.reset();
+        setStatus(publishStatus, "Announcement published successfully!");
+      } catch (error) {
+        console.error(error);
+        setStatus(publishStatus, "Publish failed. Check Firestore rules and connection.");
+      } finally {
+        publishBtn.disabled = false;
+      }
+    });
+
+    function loadAdminAnnouncements() {
+      const announcementsQuery = query(
+        collection(db, "announcements"),
+        orderBy("createdAt", "desc"),
+        limit(30)
+      );
+
+      unsubscribeAnnouncements = onSnapshot(
+        announcementsQuery,
+        snapshot => {
+          announcementsContainer.replaceChildren();
+
+          if (snapshot.empty) {
+            const empty = document.createElement("p");
+            empty.className = "status";
+            empty.textContent = "No announcements published yet.";
+            announcementsContainer.appendChild(empty);
+            return;
+          }
+
+          snapshot.forEach(announcementDoc => {
+            const data = announcementDoc.data();
+
+            const card = document.createElement("article");
+            card.className = "announcement";
+
+            const title = document.createElement("h3");
+            title.textContent = data.title || "";
+
+            const message = document.createElement("p");
+            message.textContent = data.message || "";
+
+            const footer = document.createElement("div");
+            footer.className = "announcement-footer";
+
+            const time = document.createElement("time");
+
+            if (data.createdAt?.toDate) {
+              time.textContent = data.createdAt.toDate().toLocaleString();
+            } else {
+              time.textContent = "Recently published";
+            }
+
+            const deleteBtn = document.createElement("button");
+            deleteBtn.className = "delete-btn";
+            deleteBtn.textContent = "Delete";
+            deleteBtn.type = "button";
+
+            deleteBtn.addEventListener("click", async () => {
+              if (!confirm("Delete this announcement?")) return;
+
+              deleteBtn.disabled = true;
+
+              try {
+                await deleteDoc(
+                  doc(db, "announcements", announcementDoc.id)
+                );
+              } catch (error) {
+                console.error(error);
+                alert("Delete failed. Check Firestore rules.");
+                deleteBtn.disabled = false;
+              }
+            });
+
+            footer.append(time, deleteBtn);
+            card.append(title, message, footer);
+            announcementsContainer.appendChild(card);
+          });
+        },
+        error => {
+          console.error(error);
+          announcementsContainer.textContent =
+            "Could not load announcements. Check Firestore rules.";
+        }
+      );
+    }
+  </script>
+</body>
+</html>
