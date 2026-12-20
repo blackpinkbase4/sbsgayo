@@ -2,21 +2,44 @@
 const servers = [
   {
     id: 1,
+    name: "SBS LIVE",
     type: "auto-hls",
     url: "https://raw.githubusercontent.com/kenpark76/kenpark76.github.io/main/koreatv.json"
   },
   {
-    id: 2,
-    url: "https://streamable.com/e/sev3dk?quality=highest"
-  },
+  id: 2,
+  name: "Server 2",
+  type: "hls",
+  url: "https://cdn.kpopindex.fans/out/v2/ffe792c57f66ce90/index.m3u8?cb=1797755442356"
+},
   {
     id: 3,
+    name: "ARIRANG TV",
     type: "hls",
-    url: "https://cdn.kpopindex.fans/out/v2/01807a051c5bd290/index.m3u8"
+    url: "https://amdlive-ch04-ctnd-com.akamaized.net/arirang_4ch/smil:arirang_4ch.smil/playlist.m3u8"
+  },
+  {
+    id: 4,
+    name: "KBS GAYO REPLAY 1",
+    type: "iframe",
+    url: "https://ok.ru/videoembed/17154526939828?autoplay=1"
+  },
+  {
+    id: 5,
+    name: "KBS GAYO REPLAY 2",
+    type: "iframe",
+    url: "https://ok.ru/videoembed/17154554792628?autoplay=1"
+  },
+  {
+    id: 6,
+    name: "KBS GAYO REPLAY 3",
+    type: "iframe",
+    url: "https://ok.ru/videoembed/17154606041780?autoplay=1"
   }
 ];
 
 const target = new Date("2026-12-24T00:00:00+05:30");
+
 let targetReloaded = false;
 let hls = null;
 let activeHlsServer = null;
@@ -73,7 +96,7 @@ async function fetchLatestSbsUrl() {
 
 function showRecoveryFailure() {
   playerLoading.classList.add("hidden");
-  console.error("SBS stream recovery limit reached.");
+  console.error("HLS stream recovery limit reached.");
 }
 
 async function recoverHls(generation) {
@@ -92,6 +115,7 @@ async function recoverHls(generation) {
 
   recoveryInProgress = true;
   recoveryAttempts++;
+
   playerLoading.classList.remove("hidden");
   clearStallTimer();
 
@@ -110,7 +134,7 @@ async function recoverHls(generation) {
     }
 
     if (!streamUrl) {
-      throw new Error("No SBS stream URL available for recovery");
+      throw new Error("No stream URL available for recovery");
     }
 
     if (hls) {
@@ -133,6 +157,9 @@ async function recoverHls(generation) {
     } else {
       throw new Error("HLS playback is not supported");
     }
+
+    recoveryInProgress = false;
+
   } catch (error) {
     console.error("HLS recovery failed:", error);
     recoveryInProgress = false;
@@ -195,11 +222,12 @@ async function selectServer(server, button) {
   playerLoading.classList.remove("hidden");
 
   clearStallTimer();
+
   recoveryAttempts = 0;
   recoveryInProgress = false;
   activeHlsServer = server;
 
-  serverTitle.textContent = `Server ${server.id}`;
+  serverTitle.textContent = server.name;
 
   document.querySelectorAll(".server-btn").forEach(btn => {
     btn.classList.remove("active");
@@ -238,10 +266,12 @@ async function selectServer(server, button) {
 
     if (window.Hls && Hls.isSupported()) {
       loadHlsStream(streamUrl, generation);
+
     } else if (
       directVideo.canPlayType("application/vnd.apple.mpegurl")
     ) {
       directVideo.src = streamUrl;
+      directVideo.load();
 
       directVideo.addEventListener("loadedmetadata", () => {
         if (generation === playerGeneration) {
@@ -250,10 +280,12 @@ async function selectServer(server, button) {
       }, { once: true });
 
       directVideo.play().catch(() => {});
+
     } else {
       playerLoading.classList.add("hidden");
       alert("HLS playback is not supported in this browser.");
     }
+
   } else {
     directVideo.style.display = "none";
     player.style.display = "block";
@@ -268,6 +300,7 @@ async function selectServer(server, button) {
   }
 }
 
+// Create all six server buttons automatically
 servers.forEach((server, index) => {
   const button = document.createElement("button");
 
@@ -275,7 +308,7 @@ servers.forEach((server, index) => {
     "server-btn" + (index === 0 ? " active" : "");
 
   button.type = "button";
-  button.innerHTML = `<span class="dot"></span>SERVER ${server.id}`;
+  button.textContent = server.name;
 
   button.addEventListener("click", () => {
     selectServer(server, button);
@@ -352,8 +385,9 @@ async function refreshPlayerAtStart() {
   targetReloaded = true;
 
   const activeButton = document.querySelector(".server-btn.active");
+
   const activeServerId = activeButton
-    ? Number(activeButton.textContent.replace("SERVER", "").trim())
+    ? servers.find(s => s.name === serverTitle.textContent)?.id
     : 1;
 
   const activeServer = servers.find(s => s.id === activeServerId);
