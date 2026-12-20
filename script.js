@@ -2,38 +2,51 @@
 const servers = [
   {
     id: 1,
-    name: "SBS LIVE",
+    name: "Server 1",
     type: "auto-hls",
     url: "https://raw.githubusercontent.com/kenpark76/kenpark76.github.io/main/koreatv.json"
   },
   {
-  id: 2,
-  name: "Server 2",
-  type: "hls",
-  url: "https://cdn.kpopindex.fans/out/v2/ffe792c57f66ce90/index.m3u8?cb=1797755442356"
-},
+    id: 2,
+    name: "Server 2",
+    type: "hls",
+    url: "https://cdn.kpopindex.fans/out/v2/ffe792c57f66ce90/index.m3u8?cb=1797755442356"
+  },
   {
     id: 3,
     name: "ARIRANG TV",
     type: "hls",
     url: "https://amdlive-ch04-ctnd-com.akamaized.net/arirang_4ch/smil:arirang_4ch.smil/playlist.m3u8"
-  },
+  }
+];
+
+
+const replayVideos = [
   {
-    id: 4,
-    name: "KBS GAYO REPLAY 1",
-    type: "iframe",
+    id: 1,
+    title: "KBS Gayo Replay 1",
+    subtitle: "Event Replay",
+    label: "GAYO REPLAY",
+    thumbnailTitle: "REPLAY 01",
+    duration: "WATCH",
     url: "https://ok.ru/videoembed/17154526939828?autoplay=1"
   },
   {
-    id: 5,
-    name: "KBS GAYO REPLAY 2",
-    type: "iframe",
+    id: 2,
+    title: "KBS Gayo Replay 2",
+    subtitle: "Event Replay",
+    label: "GAYO REPLAY",
+    thumbnailTitle: "REPLAY 02",
+    duration: "WATCH",
     url: "https://ok.ru/videoembed/17154554792628?autoplay=1"
   },
   {
-    id: 6,
-    name: "KBS GAYO REPLAY 3",
-    type: "iframe",
+    id: 3,
+    title: "KBS Gayo Replay 3",
+    subtitle: "Event Replay",
+    label: "GAYO REPLAY",
+    thumbnailTitle: "REPLAY 03",
+    duration: "WATCH",
     url: "https://ok.ru/videoembed/17154606041780?autoplay=1"
   }
 ];
@@ -60,6 +73,7 @@ const statusText = document.getElementById("statusText");
 const countdownCard = document.querySelector(".countdown-card");
 const countdownLabel = document.querySelector(".countdown-label");
 const countdownNote = document.getElementById("countdownNote");
+const replayVideosGrid = document.getElementById("replayVideosGrid");
 
 function clearStallTimer() {
   if (stallTimer) {
@@ -235,6 +249,10 @@ async function selectServer(server, button) {
 
   button.classList.add("active");
 
+  document.querySelectorAll(".replay-card").forEach(card => {
+    card.classList.remove("active");
+  });
+
   if (hls) {
     hls.destroy();
     hls = null;
@@ -300,7 +318,7 @@ async function selectServer(server, button) {
   }
 }
 
-// Create all six server buttons automatically
+/* Create the three live server buttons */
 servers.forEach((server, index) => {
   const button = document.createElement("button");
 
@@ -315,6 +333,82 @@ servers.forEach((server, index) => {
   });
 
   serversEl.appendChild(button);
+});
+
+/* Load a replay into the existing player */
+function selectReplay(replay, button) {
+  const generation = ++playerGeneration;
+
+  clearStallTimer();
+
+  recoveryAttempts = 0;
+  recoveryInProgress = false;
+  activeHlsServer = null;
+
+  if (hls) {
+    hls.destroy();
+    hls = null;
+  }
+
+  directVideo.pause();
+  directVideo.removeAttribute("src");
+  directVideo.load();
+  directVideo.style.display = "none";
+
+  player.style.display = "block";
+  playerLoading.classList.remove("hidden");
+
+  player.src = replay.url;
+  serverTitle.textContent = replay.title;
+
+  document.querySelectorAll(".server-btn").forEach(btn => {
+    btn.classList.remove("active");
+  });
+
+  document.querySelectorAll(".replay-card").forEach(card => {
+    card.classList.remove("active");
+  });
+
+  button.classList.add("active");
+
+  setTimeout(() => {
+    if (generation === playerGeneration) {
+      playerLoading.classList.add("hidden");
+    }
+  }, 8000);
+
+  document.querySelector(".player-card").scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+}
+
+/* Build replay thumbnails and clickable gallery cards */
+replayVideos.forEach(replay => {
+  const button = document.createElement("button");
+
+  button.type = "button";
+  button.className = "replay-card";
+
+  button.innerHTML = `
+    <div class="replay-thumbnail">
+      <span class="replay-thumbnail-label">${replay.label}</span>
+      <span class="replay-thumbnail-title">${replay.thumbnailTitle}</span>
+      <span class="replay-play">▶</span>
+      <span class="replay-duration">${replay.duration}</span>
+    </div>
+
+    <div class="replay-info">
+      <h3>${replay.title}</h3>
+      <p>${replay.subtitle}</p>
+    </div>
+  `;
+
+  button.addEventListener("click", () => {
+    selectReplay(replay, button);
+  });
+
+  replayVideosGrid.appendChild(button);
 });
 
 player.addEventListener("load", () => {
