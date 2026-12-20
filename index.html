@@ -101,13 +101,40 @@
       </div>
     </section>
 
+    <!-- FIREBASE ANNOUNCEMENTS -->
+    <section class="announcements-section" id="announcementsSection">
+      <div class="announcements-header">
+        <div>
+          <span class="section-kicker">LIVE UPDATES</span>
+          <h2>Announcements</h2>
+          <p class="server-help">Important updates and stream notices.</p>
+        </div>
+
+        <span class="announcement-status">
+          <span class="live-dot"></span>
+          UPDATES
+        </span>
+      </div>
+
+      <div class="announcements-list" id="announcementsList">
+        <article class="announcement-card announcement-empty">
+          <span class="announcement-icon">✦</span>
+
+          <div class="announcement-content">
+            <h3>Loading announcements</h3>
+            <p>Checking for the latest event updates…</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
     <section class="info-grid">
       <article class="info-card">
         <span>01</span>
         <h3>Pick a server</h3>
         <p>
-          Switch between available servers if the current stream
-          is unavailable.
+          Switch between the available external stream pages
+          without changing this front end.
         </p>
       </article>
 
@@ -115,10 +142,14 @@
         <span>02</span>
         <h3>Enjoy the show</h3>
         <p>
-          SBSGAYO is an independent fan-made viewing interface.
-          All broadcast content belongs to its respective rights holders.
+          The player is supplied by the external stream source.
+          This page is the custom interface around it.
         </p>
       </article>
+    </section>
+
+    <section class="credit">
+      
     </section>
 
   </main>
@@ -129,6 +160,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <script src="script.js"></script>
+  <script type="module" src="announcements.js"></script>
 
 </body>
 </html>
