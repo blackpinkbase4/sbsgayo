@@ -10,7 +10,7 @@ const servers = [
     id: 2,
     name: "Server 2",
     type: "hls",
-    url: "https://cdn.kpopindex.fans/out/v2/ffe792c57f66ce90/index.m3u8?cb=1797755442356"
+    url: "https://video.twimg.com/amplify_video/2123254215200182272/pl/avc1/1920x1080/6eUPwdcrW6r3zS85.m3u8?tag=29&v=cfc"
   },
   {
     id: 3,
@@ -19,7 +19,6 @@ const servers = [
     url: "https://amdlive-ch04-ctnd-com.akamaized.net/arirang_4ch/smil:arirang_4ch.smil/playlist.m3u8"
   }
 ];
-
 
 const replayVideos = [
   {
@@ -110,7 +109,7 @@ async function fetchLatestSbsUrl() {
 
 function showRecoveryFailure() {
   playerLoading.classList.add("hidden");
-  console.error("HLS stream recovery limit reached.");
+  console.error("HLS recovery limit reached. Try another server or reload the page.");
 }
 
 async function recoverHls(generation) {
@@ -121,7 +120,7 @@ async function recoverHls(generation) {
     !activeHlsServer ||
     (activeHlsServer.id !== 1 && activeHlsServer.type !== "hls")
   ) {
-    if (recoveryAttempts >= 4) {
+    if (recoveryAttempts >= 3) {
       showRecoveryFailure();
     }
     return;
@@ -178,10 +177,10 @@ async function recoverHls(generation) {
     console.error("HLS recovery failed:", error);
     recoveryInProgress = false;
 
-    if (recoveryAttempts < 4) {
+    if (recoveryAttempts < 3) {
       stallTimer = setTimeout(() => {
         recoverHls(generation);
-      }, 5000);
+      }, 8000);
     } else {
       showRecoveryFailure();
     }
@@ -192,18 +191,23 @@ function loadHlsStream(streamUrl, generation) {
   if (generation !== playerGeneration) return;
 
   hls = new Hls({
-    maxBufferLength: 60,
-    maxMaxBufferLength: 120,
-    maxBufferSize: 60 * 1000 * 1000,
-    maxBufferHole: 0.8,
-    liveSyncDuration: 15,
-    liveMaxLatencyDuration: 60,
-    maxLiveSyncPlaybackRate: 1.05,
+    maxBufferLength: 35,
+    maxMaxBufferLength: 90,
+    maxBufferSize: 50 * 1000 * 1000,
+    maxBufferHole: 0.5,
     backBufferLength: 30,
-    nudgeMaxRetry: 10,
-    fragLoadingTimeOut: 30000,
-    manifestLoadingTimeOut: 30000,
-    levelLoadingTimeOut: 30000
+
+    startLevel: -1,
+    capLevelToPlayerSize: true,
+    lowLatencyMode: false,
+    liveSyncDurationCount: 4,
+    liveMaxLatencyDurationCount: 10,
+    maxLiveSyncPlaybackRate: 1.05,
+
+    fragLoadingTimeOut: 60000,
+    manifestLoadingTimeOut: 60000,
+    levelLoadingTimeOut: 60000,
+    nudgeMaxRetry: 6
   });
 
   const currentHls = hls;
@@ -211,22 +215,37 @@ function loadHlsStream(streamUrl, generation) {
   currentHls.loadSource(streamUrl);
   currentHls.attachMedia(directVideo);
 
+  currentHls.on(Hls.Events.AUDIO_TRACKS_UPDATED, (event, data) => {
+    console.info("HLS audio tracks detected:", data.audioTracks?.length || 0);
+  });
+
+  currentHls.on(Hls.Events.LEVEL_LOADED, (event, data) => {
+    console.info("HLS level loaded:", data.level, "live:", data.details?.live);
+  });
+
   currentHls.on(Hls.Events.MANIFEST_PARSED, () => {
     if (generation !== playerGeneration || currentHls !== hls) return;
 
     directVideo.play().catch(error => {
-      console.error("Playback could not start:", error);
+      console.error("Playback could not start (user interaction may be needed):", error);
     });
   });
 
   currentHls.on(Hls.Events.ERROR, (event, data) => {
     if (generation !== playerGeneration || currentHls !== hls) return;
 
-    console.error("HLS playback error:", data.type, data.details);
-
+    console.warn("HLS playback issue:", data.type, data.details, "fatal:", data.fatal);
     if (!data.fatal) return;
 
-    recoverHls(generation);
+    if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+      console.warn("Restarting HLS network loading...");
+      currentHls.startLoad();
+    } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+      console.warn("Recovering HLS media decoder...");
+      currentHls.recoverMediaError();
+    } else {
+      recoverHls(generation);
+    }
   });
 }
 
@@ -318,7 +337,6 @@ async function selectServer(server, button) {
   }
 }
 
-/* Create the three live server buttons */
 servers.forEach((server, index) => {
   const button = document.createElement("button");
 
@@ -335,7 +353,6 @@ servers.forEach((server, index) => {
   serversEl.appendChild(button);
 });
 
-/* Load a replay into the existing player */
 function selectReplay(replay, button) {
   const generation = ++playerGeneration;
 
@@ -383,7 +400,6 @@ function selectReplay(replay, button) {
   });
 }
 
-/* Build replay thumbnails and clickable gallery cards */
 replayVideos.forEach(replay => {
   const button = document.createElement("button");
 
@@ -441,7 +457,7 @@ directVideo.addEventListener("waiting", () => {
     ) {
       recoverHls(generation);
     }
-  }, 12000);
+  }, 25000);
 });
 
 directVideo.addEventListener("stalled", () => {
@@ -460,7 +476,7 @@ directVideo.addEventListener("stalled", () => {
     ) {
       recoverHls(generation);
     }
-  }, 12000);
+  }, 25000);
 });
 
 directVideo.addEventListener("error", () => {
@@ -495,12 +511,12 @@ function updateCountdown() {
   const diff = target.getTime() - Date.now();
 
   if (diff <= 0) {
-  countdownCard.style.display = "none";
-  statusText.textContent = "LIVE";
+    countdownCard.style.display = "none";
+    statusText.textContent = "LIVE";
 
-  refreshPlayerAtStart();
-  return;
-}
+    refreshPlayerAtStart();
+    return;
+  }
 
   countdownCard.classList.remove("is-live");
   countdownLabel.textContent = "EVENT DATE IN";
@@ -513,8 +529,7 @@ function updateCountdown() {
 
   countdownEl.textContent =
     `${days}d ${String(hours).padStart(2, "0")}:` +
-    `${String(mins).padStart(2, "0")}:` +
-    `${String(secs).padStart(2, "0")}`;
+    `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 
   statusText.textContent = "COMING SOON";
 }
