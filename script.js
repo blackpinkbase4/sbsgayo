@@ -1,4 +1,3 @@
-
 const servers = [
   {
     id: 1,
@@ -50,7 +49,7 @@ const replayVideos = [
   }
 ];
 
-const target = new Date("2026-12-24T00:00:00+05:30");
+const target = new Date("2026-12-24T16:30:00+09:00");
 
 let targetReloaded = false;
 let hls = null;
@@ -519,7 +518,7 @@ function updateCountdown() {
   }
 
   countdownCard.classList.remove("is-live");
-  countdownLabel.textContent = "EVENT DATE IN";
+  countdownLabel.textContent = "EVENT STARTS IN";
 
   const total = Math.floor(diff / 1000);
   const days = Math.floor(total / 86400);
