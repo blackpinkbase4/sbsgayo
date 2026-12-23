@@ -3,19 +3,19 @@ const servers = [
     id: 1,
     name: "Server 1",
     type: "auto-hls",
-    url: "https://raw.githubusercontent.com/kenpark76/kenpark76.github.io/main/koreatv.json"
+    url: "https://raw.githubusercontent.com/blackpinkbase4/sbsgayo/main/live-soon.png"
   },
   {
     id: 2,
     name: "Server 2",
     type: "hls",
-    url: "https://video.twimg.com/amplify_video/2123254215200182272/pl/avc1/1920x1080/6eUPwdcrW6r3zS85.m3u8?tag=29&v=cfc"
+    url: "https://raw.githubusercontent.com/blackpinkbase4/sbsgayo/main/live-soon.png"
   },
   {
     id: 3,
     name: "ARIRANG TV",
     type: "hls",
-    url: "https://amdlive-ch04-ctnd-com.akamaized.net/arirang_4ch/smil:arirang_4ch.smil/playlist.m3u8"
+    url: "https://raw.githubusercontent.com/blackpinkbase4/sbsgayo/main/live-soon.png"
   }
 ];
 
@@ -27,7 +27,7 @@ const replayVideos = [
     label: "GAYO REPLAY",
     thumbnailTitle: "REPLAY 01",
     duration: "WATCH",
-    url: "https://ok.ru/videoembed/17154526939828?autoplay=1"
+    url: " "
   },
   {
     id: 2,
@@ -36,7 +36,7 @@ const replayVideos = [
     label: "GAYO REPLAY",
     thumbnailTitle: "REPLAY 02",
     duration: "WATCH",
-    url: "https://ok.ru/videoembed/17154554792628?autoplay=1"
+    url: " "
   },
   {
     id: 3,
@@ -45,7 +45,7 @@ const replayVideos = [
     label: "GAYO REPLAY",
     thumbnailTitle: "REPLAY 03",
     duration: "WATCH",
-    url: "https://ok.ru/videoembed/17154606041780?autoplay=1"
+    url: " "
   }
 ];
 
