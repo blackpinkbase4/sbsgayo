@@ -2,7 +2,7 @@ const servers = [
   {
     id: 1,
     name: "Server 1",
-    type: "embed",
+    type: "hls",
     url: "https://media.jibs.co.kr/stream/1_2000_152326/index.m3u8"
   },
   {
