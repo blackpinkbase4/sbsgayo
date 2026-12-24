@@ -9,13 +9,13 @@ const servers = [
     id: 2,
     name: "Server 2",
     type: "hls",
-    url: "https://raw.githubusercontent.com/kenpark76/kenpark76.github.io/main/koreatv.json"
+    url: "https://media.jibs.co.kr/stream/1_2000_152326/index.m3u8"
   },
   {
     id: 3,
     name: "Server 3",
     type: "hls",
-    url: "https://amdlive-ch04-ctnd-com.akamaized.net/arirang_4ch/smil:arirang_4ch.smil/playlist.m3u8"
+    url: "https://raw.githubusercontent.com/kenpark76/kenpark76.github.io/main/koreatv.json"
   }
 ];
 
