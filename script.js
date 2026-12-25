@@ -49,7 +49,7 @@ const replayVideos = [
   }
 ];
 
-const target = new Date("2026-12-24T16:30:00+09:00");
+const target = new Date("2026-12-25T17:30:00+09:00");
 
 let hls = null;
 let activeServer = null;
