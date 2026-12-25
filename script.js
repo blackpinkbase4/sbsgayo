@@ -3,19 +3,19 @@ const servers = [
     id: 1,
     name: "Server 1",
     type: "hls",
-    url: "https://media.jibs.co.kr/stream/1_2000_152326/index.m3u8"
+    url: "https://hugh.cdn.rumble.cloud/live/za4hy30t/live-hls/r10b-vvio/chunklist_i0.m3u8"
   },
   {
     id: 2,
     name: "Server 2",
-    type: "hls",
-    url: "https://hugh.cdn.rumble.cloud/live/za4hy30t/live-hls/r10b-vvio/chunklist_i0.m3u8"
+    type: "json-hls",
+    url: "https://raw.githubusercontent.com/kenpark76/kenpark76.github.io/main/koreatv.json"
   },
   {
     id: 3,
     name: "Server 3",
-    type: "json-hls",
-    url: "https://raw.githubusercontent.com/kenpark76/kenpark76.github.io/main/koreatv.json"
+    type: "hls",
+    url: "https://media.jibs.co.kr/stream/1_2000_152326/index.m3u8"
   }
 ];
 
