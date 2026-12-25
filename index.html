@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="en">
 <head>
@@ -174,6 +173,7 @@
 <div id="gayo26-lock">
   <div class="gayo26-lock-card">
     <div class="gayo26-lock-hero">
+
       <div class="gayo26-lock-label">
         SBS GAYO 26 • DAY 2
       </div>
@@ -205,6 +205,7 @@
       <div class="gayo26-lock-date">
         DECEMBER 25, 2026
       </div>
+
     </div>
 
     <div class="gayo26-lock-footer">
@@ -385,9 +386,8 @@
 
 <script>
 (() => {
-  const unlockTime = new Date(
-  "2026-12-25T17:30:00+09:00"
-).getTime();
+ 
+ const unlockTime = new Date("2026-12-25T17:30:00+09:00").getTime();
 
   const lockScreen = document.getElementById("gayo26-lock");
   const site = document.getElementById("gayo26-site");
@@ -395,9 +395,13 @@
 
   let scriptsLoaded = false;
   let devtoolsOpen = false;
+  let unlocked = false;
+  let timer = null;
+  let deadlineTimer = null;
 
   function loadSiteScripts() {
     if (scriptsLoaded) return;
+
     scriptsLoaded = true;
 
     const hls = document.createElement("script");
@@ -424,20 +428,46 @@
   }
 
   function unlock() {
+    if (unlocked) return;
+
+    unlocked = true;
+
+    if (timer) {
+      clearInterval(timer);
+      timer = null;
+    }
+
+    if (deadlineTimer) {
+      clearTimeout(deadlineTimer);
+      deadlineTimer = null;
+    }
+
     lockScreen.style.display = "none";
     site.style.display = "block";
+
     document.title = "SBS Gayo Daejeon 2026 — Live Watch";
+
     loadSiteScripts();
   }
 
   function checkTime() {
-    if (Date.now() >= unlockTime) {
-      clearInterval(timer);
+    const currentTime = Date.now();
+
+    if (currentTime >= unlockTime) {
       unlock();
+      return;
     }
+
+    const remainingTime = unlockTime - currentTime;
+
+    if (deadlineTimer) {
+      clearTimeout(deadlineTimer);
+    }
+
+    deadlineTimer = setTimeout(checkTime, remainingTime);
   }
 
-  document.addEventListener("contextmenu", event => {
+  document.addEventListener("contextmenu", function(event) {
     event.preventDefault();
   });
 
@@ -454,13 +484,23 @@
     }
   });
 
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) {
+      checkTime();
+    }
+  });
+
+  window.addEventListener("focus", checkTime);
+  window.addEventListener("pageshow", checkTime);
+
   function checkDevtools() {
+    if (!unlocked) return;
+
     const widthDifference = window.outerWidth - window.innerWidth;
     const heightDifference = window.outerHeight - window.innerHeight;
 
     const detected =
-      widthDifference > 180 ||
-      heightDifference > 180;
+      widthDifference > 180 || heightDifference > 180;
 
     if (detected && !devtoolsOpen) {
       devtoolsOpen = true;
@@ -477,7 +517,8 @@
 
   checkTime();
 
-  const timer = setInterval(checkTime, 1000);
+  timer = setInterval(checkTime, 1000);
+
   setInterval(checkDevtools, 1500);
 })();
 </script>
