@@ -9,12 +9,12 @@ const servers = [
     id: 2,
     name: "Server 2",
     type: "hls",
-    url: "https://media.jibs.co.kr/stream/1_2000_152326/index.m3u8"
+    url: "https://hugh.cdn.rumble.cloud/live/za4hy30t/live-hls/r10b-vvio/chunklist_i0.m3u8"
   },
   {
     id: 3,
     name: "Server 3",
-    type: "hls",
+    type: "json-hls",
     url: "https://raw.githubusercontent.com/kenpark76/kenpark76.github.io/main/koreatv.json"
   }
 ];
@@ -81,6 +81,55 @@ function showLoading() {
 
 function hideLoading() {
   playerLoading.classList.add("hidden");
+}
+
+async function fetchLatestSbsUrl(jsonUrl) {
+  try {
+    const response = await fetch(jsonUrl);
+
+    if (!response.ok) {
+      throw new Error(`JSON request failed: ${response.status}`);
+    }
+
+    const data = await response.json();
+    const urls = [];
+
+    function scan(value) {
+      if (!value) return;
+
+      if (typeof value === "string") {
+        if (/https?:\/\/[^\s"'<>]+?\.(m3u8|mpd)(\?[^\s"'<>]*)?/i.test(value)) {
+          const matches = value.match(/https?:\/\/[^\s"'<>]+?\.(?:m3u8|mpd)(?:\?[^\s"'<>]*)?/ig);
+          if (matches) urls.push(...matches);
+        }
+        return;
+      }
+
+      if (Array.isArray(value)) {
+        value.forEach(scan);
+        return;
+      }
+
+      if (typeof value === "object") {
+        Object.values(value).forEach(scan);
+      }
+    }
+
+    scan(data);
+
+    const uniqueUrls = [...new Set(urls)];
+
+    if (!uniqueUrls.length) {
+      throw new Error("No HLS or DASH stream URL found in JSON.");
+    }
+
+    const sbsUrl = uniqueUrls.find(url => /sbs/i.test(url));
+
+    return sbsUrl || uniqueUrls[0];
+  } catch (error) {
+    console.error("Could not fetch Server 3 stream URL:", error);
+    throw error;
+  }
 }
 
 function loadHlsStream(url, generation) {
@@ -153,7 +202,7 @@ async function selectServer(server, button) {
 
   player.style.display = "block";
 
-  // SERVER 1 — KICK EMBED
+  // EMBED SERVER
   if (server.type === "embed") {
     player.src = server.url;
 
@@ -171,7 +220,22 @@ async function selectServer(server, button) {
   player.style.display = "none";
   directVideo.style.display = "block";
 
-  loadHlsStream(server.url, generation);
+  try {
+    let streamUrl = server.url;
+
+    if (server.type === "json-hls") {
+      streamUrl = await fetchLatestSbsUrl(server.url);
+
+      if (generation !== playerGeneration) return;
+    }
+
+    loadHlsStream(streamUrl, generation);
+  } catch (error) {
+    if (generation !== playerGeneration) return;
+
+    console.error("Server loading failed:", error);
+    hideLoading();
+  }
 }
 
 // CREATE SERVER BUTTONS
